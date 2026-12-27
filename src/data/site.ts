@@ -171,7 +171,12 @@ export const experience = [
 ];
 
 export const skills = [
-  { area: "Backend", items: ["Node.js", "Express", "PostgreSQL", "Redis", "REST APIs", "Docker"] },
+  { area: "Backend", items: ["Node.js", "Express", "REST APIs", "Docker"] },
   { area: "Smart contracts", items: ["Soroban", "Rust", "Solidity", "Clarity", "Ethers.js", "Viem"] },
   { area: "Frontend", items: ["TypeScript", "React", "Next.js", "Tailwind CSS"] },
+  { area: "Databases", items: ["PostgreSQL", "Redis", "AWS RDS", "Neon", "Supabase"] },
+  { area: "File storage", items: ["AWS S3", "Cloudflare R2", "Backblaze B2"] },
+  { area: "Sign-in", items: ["Clerk", "Better Auth"] },
+  { area: "Payments", items: ["Stripe", "Dodo Payments"] },
+  { area: "Analytics and email", items: ["PostHog", "MailHive"] },
 ];

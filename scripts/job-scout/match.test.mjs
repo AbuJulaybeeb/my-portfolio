@@ -70,6 +70,11 @@ test("treats Angular and Vue as alternatives to React, except in the title", () 
   assert.equal(reason(job({ title: "Angular Frontend Developer", description })), "title needs a skill you lack");
 });
 
+test("tells the AWS services you use from AWS in general", () => {
+  assert.deepEqual(techIn("AWS S3 and AWS RDS").sort(), ["aws rds", "aws s3"]);
+  assert.deepEqual(techIn("Deep AWS knowledge"), ["aws"]);
+});
+
 test("filters gigs on bids and budget", () => {
   assert.equal(evaluate(gig(), now).accepted, true);
   assert.equal(reason(gig({ bids: 90 })), "too many bids");
