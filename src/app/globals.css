@@ -1,122 +1,150 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* The site has one theme: black with neon green. */
+:root {
+  color-scheme: dark;
+  --radius: 0.75rem;
+  --background: #050705;
+  --foreground: #f1f5f0;
+  --card: #0b0f0b;
+  --card-foreground: var(--foreground);
+  --popover: #0b0f0b;
+  --popover-foreground: var(--foreground);
+  --primary: #39ff14;
+  --primary-foreground: #041002;
+  --secondary: #131913;
+  --secondary-foreground: var(--foreground);
+  --muted: #131913;
+  --muted-foreground: #9aa69a;
+  --accent: #14240f;
+  --accent-foreground: var(--foreground);
+  --destructive: #ff7a6b;
+  --border: #1e271e;
+  --input: #465246;
+  --ring: var(--primary);
+}
+
+@theme inline {
+  --font-sans: var(--font-geist);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-geist);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --animate-marquee: marquee var(--duration) infinite linear;
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(calc(-100% - var(--gap)));
+    }
+  }
+}
 
 @layer base {
-  :root {
-    --bg-primary: #06070a;
-    --bg-secondary: #0d1017;
-    --bg-card: rgba(16, 21, 31, 0.65);
-    --border-color: rgba(255, 255, 255, 0.08);
-    --border-glow: rgba(0, 242, 254, 0.35);
-    --accent-cyan: #00f2fe;
-    --accent-purple: #8b5cf6;
-    --accent-emerald: #10b981;
-    --text-primary: #f8fafc;
-    --text-muted: #94a3b8;
+  * {
+    @apply border-border outline-ring/50;
   }
 
   html {
-    scroll-behavior: smooth;
-    background-color: var(--bg-primary);
-    color: var(--text-primary);
+    scroll-padding-top: 6rem;
+    @apply bg-background font-sans;
   }
 
   body {
-    background-color: var(--bg-primary);
-    color: var(--text-primary);
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-    overflow-x: hidden;
+    @apply bg-background text-foreground;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  a:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 4px;
+    border-radius: 4px;
   }
 
   ::selection {
-    background: rgba(0, 242, 254, 0.25);
-    color: #ffffff;
+    background: var(--primary);
+    color: var(--primary-foreground);
   }
 }
 
-/* Custom Scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-}
-::-webkit-scrollbar-track {
-  background: #06070a;
-}
-::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.15);
-  border-radius: 9999px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 242, 254, 0.4);
+@utility shell {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+
+  @media (width >= 40rem) {
+    padding-inline: 2rem;
+  }
 }
 
-/* Glassmorphism Panels */
-.glass-panel {
-  background: rgba(13, 17, 26, 0.65);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Scroll-driven, so content is visible even without JavaScript or support. */
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+
+    .draw-line {
+      transform-origin: top;
+      animation: draw-line linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 60%;
+    }
+  }
 }
 
-.glass-card {
-  background: rgba(15, 20, 32, 0.55);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(2.5rem);
+  }
 }
 
-.glass-card:hover {
-  border-color: rgba(0, 242, 254, 0.3);
-  transform: translateY(-2px);
-  box-shadow: 0 10px 30px -10px rgba(0, 242, 254, 0.15);
-}
-
-/* Cyber Gradients & Glows */
-.text-gradient-cyan {
-  background: linear-gradient(135deg, #ffffff 15%, #00f2fe 75%, #4facfe 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.text-gradient-purple {
-  background: linear-gradient(135deg, #c084fc 15%, #8b5cf6 65%, #6366f1 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.glow-cyan {
-  box-shadow: 0 0 35px -5px rgba(0, 242, 254, 0.3);
-}
-
-.glow-purple {
-  box-shadow: 0 0 35px -5px rgba(139, 92, 246, 0.3);
-}
-
-/* Background Cyber Grid */
-.cyber-grid {
-  background-size: 40px 40px;
-  background-image: 
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-}
-
-.cyber-dots {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
-  background-size: 24px 24px;
-}
-
-/* Glowing Border Effect */
-.border-gradient-cyan {
-  position: relative;
-}
-.border-gradient-cyan::before {
-  content: '';
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(135deg, rgba(0, 242, 254, 0.5), rgba(139, 92, 246, 0.2), transparent);
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
+@keyframes draw-line {
+  from {
+    transform: scaleY(0);
+  }
 }

@@ -1,0 +1,41 @@
+name: Job scout
+
+on:
+  schedule:
+    - cron: "17 6 * * *" # 07:17 in Nigeria, every day
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: job-scout
+
+jobs:
+  scout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --omit=dev
+      - run: npm run scout:test
+      - name: Restore the list of postings already sent
+        uses: actions/cache/restore@v4
+        with:
+          path: scripts/job-scout/.state
+          key: job-scout-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: job-scout-
+      - name: Find and email matches
+        run: npm run scout
+        env:
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+      - name: Save the list
+        if: hashFiles('scripts/job-scout/.state/seen.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: scripts/job-scout/.state
+          key: job-scout-${{ github.run_id }}-${{ github.run_attempt }}
