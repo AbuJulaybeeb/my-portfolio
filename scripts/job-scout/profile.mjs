@@ -26,7 +26,8 @@ export const profile = {
     "redis", "docker", "rest", "react", "next.js", "tailwind", "firebase",
     "solidity", "soroban", "stellar", "clarity", "ethers", "viem",
     "smart contracts", "web3", "php", "supabase", "aws rds", "aws s3",
-    "cloudflare r2", "stripe", "posthog", "better auth",
+    "cloudflare r2", "stripe", "posthog", "better auth", "prisma",
+    "vercel", "nginx", "github actions",
   ],
 
   // At least one of these must appear.

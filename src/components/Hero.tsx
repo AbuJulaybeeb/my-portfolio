@@ -46,7 +46,7 @@ export default function Hero() {
       <div className="border-y bg-background/70">
         <Marquee
           pauseOnHover
-          className="py-5 [--duration:80s] [--gap:3rem] [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]"
+          className="py-5 [--duration:100s] [--gap:3rem] [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]"
         >
           {skills.flatMap((group) => group.items).map((skill) => (
             <span key={skill} className="font-mono text-sm text-muted-foreground transition-colors hover:text-primary">
