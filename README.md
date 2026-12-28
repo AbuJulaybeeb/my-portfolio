@@ -11,6 +11,12 @@ npm run dev
 
 Projects, skills, experience and links are in `src/data/site.ts`. Colours are at the top of `src/app/globals.css`. Project screenshots are 1280 by 800 JPEGs in `public/work`.
 
+## Search
+
+`/sitemap.xml` and `/robots.txt` are generated. The four pages under `/hire` target people searching for a developer or project manager, and their text is in `services` in `src/data/site.ts`. When the site changes, update `site.updated` there. When it moves to its own domain, change `site.url`.
+
+`public/google3272eccc7fdbceb5.html` proves ownership to Google Search Console. Keep it there.
+
 ## Turn on email
 
 The contact form and the job scout both send through Gmail and need an app password.

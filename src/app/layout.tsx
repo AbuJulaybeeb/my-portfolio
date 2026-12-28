@@ -6,35 +6,23 @@ import "./globals.css";
 const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
-const title = `${site.name}, full-stack and Stellar developer`;
-const portrait = {
-  url: "/images/jibril-raji-qasim.jpg",
-  width: 1080,
-  height: 1080,
-  alt: site.name,
-};
-
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title,
+  title: site.title,
   description: site.description,
   authors: [{ name: site.name, url: site.github }],
-  alternates: { canonical: "/" },
+  creator: site.name,
   openGraph: {
-    type: "profile",
+    type: "website",
     url: "/",
-    title,
+    title: site.title,
     description: site.description,
     siteName: site.name,
-    images: [portrait],
+    locale: "en",
   },
-  twitter: {
-    card: "summary",
-    title,
-    description: site.description,
-    creator: "@AJDEV01",
-    images: [portrait],
-  },
+  twitter: { card: "summary_large_image", creator: "@AJDEV01" },
+  // Let Google show full text and large pictures in results.
+  robots: { googleBot: { "max-snippet": -1, "max-image-preview": "large" } },
 };
 
 export const viewport: Viewport = {

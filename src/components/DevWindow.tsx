@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { FileCodeIcon, ImageIcon, RotateCcwIcon, TerminalIcon } from "lucide-react";
-import { useReducedMotion } from "motion/react";
 import { mergedPrCount } from "@/data/site";
+import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { cn } from "@/lib/utils";
 
 type Token = [text: string, colour?: string];

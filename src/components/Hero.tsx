@@ -22,8 +22,8 @@ export default function Hero() {
             builds backends, web platforms and smart contracts.
           </h1>
           <p className="mt-6 max-w-md text-lg leading-relaxed text-muted-foreground">
-            Full-stack and Stellar developer in Nigeria, working remotely. Open
-            to contract and full-time roles.
+            Full-stack developer, Stellar developer and technical lead in
+            Nigeria, working remotely. Open to contract and full-time roles.
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
             <Button asChild variant="neon" size="xl">
