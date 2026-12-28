@@ -72,6 +72,13 @@ const matches = [...accepted.values()].sort((a, b) => b.score - a.score).slice(0
 console.log("Rejected:", rejected);
 console.log(`New matches: ${accepted.size}`);
 
+const user = process.env.GMAIL_USER || profile.recipient;
+const mailer = nodemailer.createTransport({ service: "gmail", auth: { user, pass: password } });
+if (!preview) {
+  // Checked even on days without a match, so a bad password fails the run.
+  await mailer.verify();
+  console.log("Gmail login works.");
+}
 if (!matches.length) process.exit(0);
 
 const email = buildEmail(matches, failed);
@@ -80,10 +87,7 @@ if (preview) {
   process.exit(0);
 }
 
-const user = process.env.GMAIL_USER || profile.recipient;
-await nodemailer
-  .createTransport({ service: "gmail", auth: { user, pass: password } })
-  .sendMail({ from: { name: "Job scout", address: user }, to: profile.recipient, ...email });
+await mailer.sendMail({ from: { name: "Job scout", address: user }, to: profile.recipient, ...email });
 console.log(`Emailed ${matches.length} matches.`);
 
 // Saved only after the email is accepted, so a failed send is retried next run.

@@ -31,7 +31,7 @@ Without the password the form tells visitors their message was not sent and offe
 
 `.github/workflows/job-scout.yml` runs every day at 07:17 Nigerian time. It reads Remotive, Remote OK, Himalayas, Jobicy, We Work Remotely, Hacker News "Who is hiring" and Freelancer, and emails postings it has not sent before. There is no email on days without a match.
 
-A posting is dropped if it excludes applicants in Nigeria, asks for more than 3 years of experience, has a senior title, is old, or needs a main skill that is not in the profile. Gigs are also dropped if they have more than 25 bids or a very low budget. The rest get a fit score, and only those at 75 or above are sent.
+A posting is dropped if it excludes applicants in Nigeria, asks for more than 3 years of experience, has a senior title, is more than 30 days old, or needs a main skill that is not in the profile. Gigs are also dropped if they have more than 25 bids or a very low budget. The rest get a fit score, and only those at 75 or above are sent.
 
 The fit score measures how well a posting matches the profile. It is not the chance of being hired.
 

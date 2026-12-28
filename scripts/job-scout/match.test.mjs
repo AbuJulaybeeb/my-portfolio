@@ -31,7 +31,7 @@ test("rejects jobs that fail a hard requirement", () => {
   assert.equal(reason(job({ location: "USA Only" })), "location");
   assert.equal(reason(job({ title: "Sales Engineer" })), "different role");
   assert.equal(reason(job({ title: "Java Software Developer" })), "title needs a skill you lack");
-  assert.equal(reason(job({ postedAt: now - 30 * 86_400_000 })), "too old");
+  assert.equal(reason(job({ postedAt: now - 31 * 86_400_000 })), "too old");
   assert.equal(reason(job({ postedAt: NaN })), "no date");
 });
 
@@ -95,4 +95,10 @@ test("escapes posting text in the email", () => {
   assert.ok(!email.html.includes("<img"));
   assert.ok(!email.subject.includes("\n"));
   assert.ok(email.text.includes("Could not be checked today: Remotive"));
+});
+
+test("keeps an older job but asks to confirm it is still open", () => {
+  const verdict = evaluate(job({ postedAt: now - 20 * 86_400_000 }), now);
+  assert.equal(verdict.accepted, true);
+  assert.ok(verdict.checks.some((check) => /20 days ago/.test(check)));
 });

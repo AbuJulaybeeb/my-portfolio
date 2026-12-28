@@ -192,6 +192,10 @@ export function evaluate(item, now = Date.now()) {
     if (years !== null) reasons.push(`Asks for ${years} ${years === 1 ? "year" : "years"} of experience`);
     else checks.push("Does not state years of experience");
   }
+  const days = Math.max(0, Math.floor(ageDays));
+  const posted = days === 0 ? "Posted today" : `Posted ${days} ${days === 1 ? "day" : "days"} ago`;
+  if (!isGig && days > profile.freshDays) checks.push(`${posted}, so confirm it is still open`);
+  else reasons.push(posted);
   if (missing.length) checks.push(`Also mentions ${missing.join(", ")}`);
 
   return { accepted: true, score: Math.min(score, 100), reasons, checks };

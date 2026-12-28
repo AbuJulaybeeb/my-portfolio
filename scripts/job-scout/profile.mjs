@@ -10,7 +10,9 @@ export const profile = {
 
   // Postings that ask for more years than this are dropped.
   maxYearsRequired: 3,
-  maxJobAgeDays: 14,
+  maxJobAgeDays: 30,
+  // Older than this, the email says to check the job is still open.
+  freshDays: 14,
 
   gigs: {
     maxAgeDays: 3,
