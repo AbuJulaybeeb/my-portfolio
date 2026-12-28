@@ -123,12 +123,6 @@ export const moreWork: Project[] = [
     tech: ["Node.js", "PostgreSQL", "React"],
     code: "https://github.com/Sardaunatechworks/MediFlow",
   },
-  {
-    name: "Xpend",
-    role: "Personal project",
-    summary: "Transfers and airtime top-ups over WhatsApp, backed by a double-entry ledger.",
-    tech: ["Node.js", "PostgreSQL", "Redis"],
-  },
 ];
 
 const prs = (repo: string) =>
@@ -235,16 +229,16 @@ export const services: Service[] = [
     heading: "Hire a backend developer for APIs and payments",
     metaTitle: "Hire a backend developer (Node.js) | Jibril Raji Qasim",
     metaDescription:
-      "Remote Node.js backend developer in Nigeria. REST APIs, PostgreSQL, Redis, payments, escrow and ledgers, deployed with Docker to a VPS, Vercel or Fly.io.",
+      "Remote Node.js backend developer in Nigeria. REST APIs, PostgreSQL, Redis, payments, escrow and reconciliation, deployed with Docker to a VPS, Vercel or Fly.io.",
     intro:
-      "I build the part users never see: accounts, payments, queues, and records that have to add up. Fixeroni holds customer payments in escrow, and Xpend keeps a double-entry ledger.",
+      "I build the part users never see: accounts, payments, queues, and records that have to add up. Fixeroni, where I lead the backend, holds customer payments in escrow until the job is done.",
     offers: [
       "REST APIs in Node.js and TypeScript",
       "Database design in PostgreSQL, with Redis where speed matters",
-      "Payments, escrow and ledgers",
+      "Payments, escrow and reconciliation",
       "Deployment with Docker to a VPS, Vercel or Fly.io",
     ],
-    projects: ["Fixeroni", "MediFlow", "Xpend"],
+    projects: ["Fixeroni", "MediFlow", "Northdemy"],
     repos: ["sublime247/mobile-money", "accensa/x402-facilitator-stellar"],
     skillAreas: ["Backend", "Databases", "File storage", "Payments", "Hosting and deployment"],
   },
