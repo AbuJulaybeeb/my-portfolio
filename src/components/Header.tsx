@@ -36,7 +36,7 @@ export default function Header() {
           Jibril Raji Qasim
         </Link>
 
-        <nav aria-label="Main" className="hidden md:block">
+        <nav aria-label="Main" className="hidden lg:block">
           <ul className="flex">
             {navLinks.map((link) => (
               <li key={link.href}>
@@ -63,7 +63,7 @@ export default function Header() {
 
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" className="size-11 rounded-full md:hidden" aria-label="Open menu">
+              <Button variant="ghost" className="size-11 rounded-full lg:hidden" aria-label="Open menu">
                 <MenuIcon className="size-5" />
               </Button>
             </SheetTrigger>

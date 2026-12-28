@@ -1,6 +1,6 @@
 import HirePage, { hireMetadata } from "@/components/HirePage";
 
-const slug = "stellar-soroban-developer";
+const slug = "web3-developer";
 
 export const metadata = hireMetadata(slug);
 

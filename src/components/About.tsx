@@ -15,7 +15,7 @@ export default function About() {
             <p>
               Much of my work is for organisations close to home: a newsroom, a
               broadcaster, a training centre. The rest is open source, mostly
-              tools other Stellar developers use.
+              payment and developer tools for Web3.
             </p>
           </div>
           <dl className="mt-10 space-y-6">

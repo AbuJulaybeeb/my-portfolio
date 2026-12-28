@@ -8,9 +8,9 @@ export const site = {
   linkedin: "https://www.linkedin.com/in/jibril-raji-qasim-076850458",
   x: "https://x.com/AJDEV01",
   mergedPrs: "https://github.com/search?q=author%3AAbuJulaybeeb+type%3Apr+is%3Amerged&type=pullrequests",
-  title: "Jibril Raji Qasim: full-stack & Stellar developer for hire",
+  title: "Jibril Raji Qasim: full-stack & Web3 developer for hire",
   description:
-    "Hire Jibril Raji Qasim (AbuJulaybeeb), a full-stack developer and technical lead in Nigeria, working remotely. Backends, web platforms and Stellar smart contracts.",
+    "Hire Jibril Raji Qasim (AbuJulaybeeb), a full-stack developer and technical lead in Nigeria, working remotely. Backends, web platforms and Web3 smart contracts.",
   /** Date of the last content change, for the sitemap. */
   updated: "2026-12-28",
 };
@@ -18,6 +18,7 @@ export const site = {
 export const navLinks = [
   { label: "Work", href: "/#work" },
   { label: "Services", href: "/#services" },
+  { label: "Project manager", href: "/hire/technical-project-manager" },
   { label: "Open source", href: "/#open-source" },
   { label: "About", href: "/#about" },
 ];
@@ -243,22 +244,22 @@ export const services: Service[] = [
     skillAreas: ["Backend", "Databases", "File storage", "Payments", "Hosting and deployment"],
   },
   {
-    slug: "stellar-soroban-developer",
-    name: "Stellar and Soroban developer",
-    summary: "Smart contracts on Stellar, and the apps that use them.",
-    heading: "Hire a Stellar and Soroban smart contract developer",
-    metaTitle: "Hire a Stellar & Soroban developer | Jibril Raji Qasim",
+    slug: "web3-developer",
+    name: "Web3 developer",
+    summary: "Smart contracts in Rust, Solidity and Clarity, and the apps that use them.",
+    heading: "Hire a Web3 and smart contract developer",
+    metaTitle: "Hire a Web3 & smart contract developer | Jibril Raji Qasim",
     metaDescription:
-      "Remote Soroban smart contract developer. Rust contracts for escrow, payouts and revenue splits on Stellar, plus merged work in open-source Stellar tools.",
+      "Remote Web3 developer in Nigeria. Smart contracts in Solidity, Rust (Soroban) and Clarity for escrow, payouts and DeFi, plus the web apps around them.",
     intro:
-      "I write Soroban contracts in Rust and build the web apps around them. StormSale, which I founded, uses them for affiliate commissions, prize splits and team payouts. I also contribute to tools other Stellar developers use.",
+      "I write smart contracts in Rust, Solidity and Clarity, and build the web apps around them. I work across Web3 and pick the chain that suits the product. StormSale, which I founded, pays commissions and team payouts from contracts, and ZyraDex handles token swaps and liquidity pools.",
     offers: [
-      "Soroban contracts for escrow, payouts and revenue splits",
-      "Stellar payments in an existing product",
-      "Contract tests and cost checks",
-      "SDKs and developer tools",
+      "Smart contracts for escrow, payouts and revenue splits",
+      "Token, swap and other DeFi features",
+      "Wallet sign-in and crypto payments in an existing product",
+      "Contract tests, SDKs and developer tools",
     ],
-    projects: ["StormSale", "VeraOS", "Stellar MarketPay"],
+    projects: ["StormSale", "ZyraDex", "VeraOS", "Stellar MarketPay"],
     repos: [
       "Sorokit/core",
       "Tollcraft/soroban-cost-linter",

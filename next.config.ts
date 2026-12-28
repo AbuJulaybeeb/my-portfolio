@@ -4,6 +4,11 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  async redirects() {
+    return [
+      { source: "/hire/stellar-soroban-developer", destination: "/hire/web3-developer", permanent: true },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {

@@ -29,7 +29,7 @@ export default async function Image() {
             {site.name}
           </div>
           <div style={{ display: "flex", marginTop: 28, fontSize: 34, lineHeight: 1.3 }}>
-            Full-stack and Stellar developer for hire
+            Full-stack and Web3 developer for hire
           </div>
           <div style={{ display: "flex", marginTop: 20, fontSize: 28, color: "#9aa69a" }}>
             Nigeria, working remotely
