@@ -7,11 +7,11 @@ export function buildEmail(matches, failedSources) {
   const jobs = matches.filter((match) => match.kind !== "gig").length;
   const gigs = matches.length - jobs;
   const counts = [jobs && plural(jobs, "job"), gigs && plural(gigs, "gig")].filter(Boolean).join(" and ");
-  const subject = `${counts} worth applying to: ${matches[0].title}`.replace(/\s+/g, " ").slice(0, 140);
+  const subject = `${counts} to apply for: ${matches[0].title}`.replace(/\s+/g, " ").slice(0, 140);
 
   const note =
     "Fit is how closely a posting matches your profile, out of 100. It is not your chance of being hired.";
-  const failed = failedSources.length ? `Could not be checked today: ${failedSources.join(", ")}.` : "";
+  const failed = failedSources.length ? `Could not be checked this time: ${failedSources.join(", ")}.` : "";
 
   const text = [
     ...matches.map((match) =>

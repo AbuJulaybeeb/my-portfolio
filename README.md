@@ -29,14 +29,16 @@ Without the password the form tells visitors their message was not sent and offe
 
 ## Job scout
 
-`.github/workflows/job-scout.yml` runs every day at 07:17 Nigerian time. It reads Remotive, Remote OK, Himalayas, Jobicy, We Work Remotely, Hacker News "Who is hiring" and Freelancer, and emails postings it has not sent before. There is no email on days without a match.
+`.github/workflows/job-scout.yml` starts every 7 minutes, about 200 times a day, and emails new matches as soon as it finds them. GitHub skips some scheduled runs when it is busy. Freelancer is checked on every run and Remote OK every half hour. Himalayas, Jobicy, We Work Remotely, Hacker News "Who is hiring", CryptoJobsList and the hiring feeds of about 30 Web3 organisations are checked every hour, and Remotive every six hours. Each posting is sent once.
+
+It looks for developer roles, and for project, product and program manager roles in Web3 or software. The Web3 organisations are in `BOARDS` in `scripts/job-scout/sources.mjs`.
 
 A posting is dropped if it excludes applicants in Nigeria, asks for more than 3 years of experience, has a senior title, is more than 30 days old, or needs a main skill that is not in the profile. Gigs are also dropped if they have more than 25 bids or a very low budget. The rest get a fit score, and only those at 75 or above are sent.
 
 The fit score measures how well a posting matches the profile. It is not the chance of being hired.
 
 ```bash
-npm run scout:preview   # print today's matches without sending
+npm run scout:preview   # print current matches without sending
 npm run scout:test      # check the matching rules
 ```
 

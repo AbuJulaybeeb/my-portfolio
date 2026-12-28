@@ -94,11 +94,40 @@ test("escapes posting text in the email", () => {
   const email = buildEmail([match], ["Remotive"]);
   assert.ok(!email.html.includes("<img"));
   assert.ok(!email.subject.includes("\n"));
-  assert.ok(email.text.includes("Could not be checked today: Remotive"));
+  assert.ok(email.text.includes("Could not be checked this time: Remotive"));
 });
 
 test("keeps an older job but asks to confirm it is still open", () => {
   const verdict = evaluate(job({ postedAt: now - 20 * 86_400_000 }), now);
   assert.equal(verdict.accepted, true);
   assert.ok(verdict.checks.some((check) => /20 days ago/.test(check)));
+});
+
+const manager = (overrides = {}) =>
+  job({
+    title: "Product Manager",
+    description:
+      "A blockchain ecosystem team. 3 years of experience. Own the roadmap, work with engineers and stakeholders, run agile sprints.",
+    ...overrides,
+  });
+
+test("accepts project and product manager roles in Web3 and software", () => {
+  assert.equal(evaluate(manager(), now).accepted, true);
+  assert.equal(evaluate(manager({ title: "Technical Project Manager" }), now).accepted, true);
+  assert.equal(evaluate(manager({ title: "Ecosystem Program Manager" }), now).accepted, true);
+});
+
+test("rejects manager roles that do not fit", () => {
+  assert.equal(reason(manager({ title: "Senior Product Manager" })), "too senior");
+  assert.equal(reason(manager({ title: "Lead Product Manager" })), "too senior");
+  assert.equal(reason(manager({ title: "Product Marketing Manager" })), "different role");
+  assert.equal(reason(manager({ title: "Construction Project Manager" })), "different role");
+  assert.equal(reason(manager({ location: "New York" })), "location");
+  assert.equal(reason(manager({ description: "Run events for a hotel group." })), "not a software or Web3 role");
+});
+
+test("rejects jobs that need another language", () => {
+  assert.equal(reason(manager({ title: "Product Manager (Fluent English + Russian)" })), "needs another language");
+  assert.equal(reason(job({ description: "Fluent German. 2 years with React and Node.js" })), "needs another language");
+  assert.equal(evaluate(manager({ description: `${manager().description} Fluent English.` }), now).accepted, true);
 });

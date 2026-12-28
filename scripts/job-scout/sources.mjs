@@ -74,7 +74,10 @@ async function remoteOk() {
 }
 
 async function himalayas() {
-  const queries = ["node.js", "typescript", "react", "full stack", "solidity", "web3", "smart contract", "stellar"];
+  const queries = [
+    "node.js", "typescript", "react", "full stack", "solidity", "web3", "smart contract", "stellar",
+    "blockchain", "project manager", "product manager", "program manager",
+  ];
   const pages = await Promise.all(
     queries.map((query) =>
       getJson(`https://himalayas.app/jobs/api/search?q=${encodeURIComponent(query)}&sort=recent&worldwide=true`),
@@ -95,8 +98,12 @@ async function himalayas() {
 }
 
 async function jobicy() {
-  const { jobs } = await getJson("https://jobicy.com/api/jobs?count=100&industry=engineering");
-  return jobs.map((job) => ({
+  const pages = await Promise.all(
+    ["engineering", "management", "project-management"].map((industry) =>
+      getJson(`https://jobicy.com/api/jobs?count=100&industry=${industry}`),
+    ),
+  );
+  return pages.flatMap((page) => page.jobs ?? []).map((job) => ({
     id: `jobicy:${job.id}`,
     title: toText(job.jobTitle),
     company: toText(job.companyName),
@@ -109,7 +116,7 @@ async function jobicy() {
 }
 
 async function weWorkRemotely() {
-  const categories = ["remote-back-end-programming-jobs", "remote-full-stack-programming-jobs", "remote-front-end-programming-jobs"];
+  const categories = ["remote-back-end-programming-jobs", "remote-full-stack-programming-jobs", "remote-front-end-programming-jobs", "remote-product-jobs", "remote-management-and-finance-jobs"];
   const feeds = await Promise.all(
     categories.map(async (name) => (await get(`https://weworkremotely.com/categories/${name}.rss`)).text()),
   );
@@ -145,7 +152,7 @@ async function hackerNews() {
       const remote = parts.find((part) => /remote/i.test(part));
       return {
         id: `hn:${hit.objectID}`,
-        title: parts.slice(1).find((part) => /engineer|developer/i.test(part)) ?? header,
+        title: parts.slice(1).find((part) => /engineer|developer|(product|project|program) manager/i.test(part)) ?? header,
         company: parts[0],
         url: `https://news.ycombinator.com/item?id=${hit.objectID}`,
         location: remote ?? "On site",
@@ -156,7 +163,7 @@ async function hackerNews() {
 }
 
 async function freelancer() {
-  const queries = ["solidity", "smart contract", "stellar", "node.js", "next.js", "typescript", "postgresql"];
+  const queries = ["solidity", "smart contract", "stellar", "node.js", "next.js", "typescript", "postgresql", "web3", "project manager"];
   const pages = await Promise.all(
     queries.map((query) =>
       getJson(
@@ -185,12 +192,93 @@ async function freelancer() {
   });
 }
 
+async function cryptoJobsList() {
+  const items = parseRss(await (await get("https://cryptojobslist.com/rss.xml")).text());
+  return items.map((field) => ({
+    id: `cjl:${field("guid")}`,
+    title: toText(field("title")),
+    company: toText(field("dc:creator")),
+    url: field("link"),
+    location: toText(field("media:location")) || "Not stated",
+    description: toText(field("description")),
+    web3: true,
+    // The feed holds the newest 100 postings but gives no dates.
+    undated: true,
+  }));
+}
+
+// Web3 organisations that publish their openings through a public hiring feed.
+const BOARDS = {
+  ashby: {
+    stellar: "Stellar Development Foundation", solanalabs: "Solana Labs", "ava-labs": "Ava Labs",
+    "polygon-labs": "Polygon Labs", oplabs: "OP Labs (Optimism)", "matter-labs": "Matter Labs (ZKsync)",
+    starknetfoundation: "Starknet Foundation", aptosfoundation: "Aptos Foundation", mystenlabs: "Mysten Labs (Sui)",
+    hashgraph: "Hashgraph (Hedera)", stacks: "Stacks", parity: "Parity (Polkadot)", layerzerolabs: "LayerZero",
+    "eigen-labs": "Eigen Labs", uniswap: "Uniswap", morpho: "Morpho", alchemy: "Alchemy", quicknode: "QuickNode",
+    phantom: "Phantom", opensea: "OpenSea", magiceden: "Magic Eden", consensys: "Consensys", "kraken.com": "Kraken",
+  },
+  greenhouse: { aptoslabs: "Aptos Labs", consensys: "Consensys", openzeppelin: "OpenZeppelin", ripple: "Ripple", bitgo: "BitGo" },
+  lever: { arbitrumfoundation: "Arbitrum Foundation", offchainlabs: "Offchain Labs (Arbitrum)", "1inch": "1inch", moonpay: "MoonPay" },
+};
+
+const readBoard = {
+  async ashby(slug) {
+    const { jobs = [] } = await getJson(`https://api.ashbyhq.com/posting-api/job-board/${slug}`);
+    return jobs.map((job) => ({
+      id: job.id,
+      title: job.title,
+      url: job.jobUrl,
+      location: [job.location, ...(job.secondaryLocations ?? []).map((place) => place.location)].filter(Boolean).join(", "),
+      description: job.descriptionPlain ?? "",
+      postedAt: Date.parse(job.publishedAt),
+    }));
+  },
+  async greenhouse(slug) {
+    const { jobs = [] } = await getJson(`https://boards-api.greenhouse.io/v1/boards/${slug}/jobs?content=true`);
+    return jobs.map((job) => ({
+      id: job.id,
+      title: job.title,
+      url: job.absolute_url,
+      location: job.location?.name,
+      description: toText(job.content),
+      postedAt: Date.parse(job.first_published ?? job.updated_at),
+    }));
+  },
+  async lever(slug) {
+    const jobs = await getJson(`https://api.lever.co/v0/postings/${slug}?mode=json`);
+    return jobs.map((job) => ({
+      id: job.id,
+      title: job.text,
+      url: job.hostedUrl,
+      location: (job.categories?.allLocations ?? [job.categories?.location]).filter(Boolean).join(", "),
+      description: [job.descriptionPlain, ...(job.lists ?? []).map((list) => `${list.text}\n${toText(list.content)}`), job.additionalPlain].join("\n"),
+      postedAt: job.createdAt,
+    }));
+  },
+};
+
+async function web3Organisations() {
+  const boards = Object.entries(BOARDS).flatMap(([system, names]) =>
+    Object.entries(names).map(async ([slug, company]) =>
+      (await readBoard[system](slug)).map((job) => ({ ...job, id: `${system}:${job.id}`, company, web3: true })),
+    ),
+  );
+  const results = await Promise.allSettled(boards);
+  const working = results.filter((result) => result.status === "fulfilled");
+  if (!working.length) throw new Error("no hiring feed answered");
+  return working.flatMap((result) => result.value);
+}
+
+/** `every` is the shortest gap in minutes, so free feeds are not overloaded. */
 export const sources = {
-  Remotive: remotive,
-  "Remote OK": remoteOk,
-  Himalayas: himalayas,
-  Jobicy: jobicy,
-  "We Work Remotely": weWorkRemotely,
-  "Hacker News": hackerNews,
-  Freelancer: freelancer,
+  Freelancer: { read: freelancer, every: 0 },
+  "Remote OK": { read: remoteOk, every: 30 },
+  "Web3 organisations": { read: web3Organisations, every: 60 },
+  CryptoJobsList: { read: cryptoJobsList, every: 60 },
+  Himalayas: { read: himalayas, every: 60 },
+  Jobicy: { read: jobicy, every: 60 },
+  "We Work Remotely": { read: weWorkRemotely, every: 60 },
+  "Hacker News": { read: hackerNews, every: 60 },
+  // Remotive asks for no more than about four requests a day.
+  Remotive: { read: remotive, every: 360 },
 };

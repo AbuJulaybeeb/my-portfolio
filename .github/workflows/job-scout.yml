@@ -2,7 +2,8 @@ name: Job scout
 
 on:
   schedule:
-    - cron: "17 6 * * *" # 07:17 in Nigeria, every day
+    # Every 7 minutes, about 200 a day. GitHub skips some when it is busy.
+    - cron: "*/7 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -10,6 +11,7 @@ permissions:
 
 concurrency:
   group: job-scout
+  cancel-in-progress: false
 
 jobs:
   scout:
@@ -34,7 +36,7 @@ jobs:
         env:
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
       - name: Save the list
-        if: hashFiles('scripts/job-scout/.state/seen.json') != ''
+        if: always() && hashFiles('scripts/job-scout/.state/seen.json') != ''
         uses: actions/cache/save@v4
         with:
           path: scripts/job-scout/.state

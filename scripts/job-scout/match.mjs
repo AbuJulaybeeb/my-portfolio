@@ -130,6 +130,73 @@ export function eligibility(item) {
     : "unstated";
 }
 
+const MANAGER =
+  /\b(project|product|program(me)?|delivery|ecosystem|scrum)\b.{0,30}\b(manager|lead|owner|coordinator|master)\b/i;
+const MANAGER_TOO_SENIOR =
+  /\b(senior|sr\.?|staff|principal|head|director|group|vp|chief)\b|\blead\b.*\b(manager|owner)\b/i;
+const NOT_THIS_MANAGER =
+  /\b(engineer|developer|designer|marketing|sales|support|success|account|recruit\w*|hr|compliance|regulatory|legal|finance|construction|civil|clinical|medical|manufacturing|supply|store|category|catalog|electrical|mechanical|intern|unpaid|volunteer)\b/i;
+const WEB3 = /\b(web3|blockchain|crypto(currency)?|defi|smart[ -]contracts?|on-?chain|stellar|soroban|ethereum|solana|dapps?)\b/i;
+const TECHNICAL = /\b(software|saas|web apps?|apis?|engineering team|engineers|developers|technical)\b/i;
+const DELIVERY = {
+  "agile or scrum": /\b(agile|scrum|sprints?|kanban)\b/i,
+  roadmaps: /\broad-?maps?\b/i,
+  "working with stakeholders": /\bstakeholders?\b/i,
+  "planning and scope": /\b(scope|scoping|timelines?|milestones?|project plans?|backlog)\b/i,
+  "releases and launches": /\b(launch(es|ing)?|releases?|ship(ping)?)\b/i,
+  "working with developers": /\b(engineers|developers|engineering team)\b/i,
+  "open source or ecosystem": /\b(open[ -]source|ecosystem|grants?)\b/i,
+};
+const NEEDS_CERTIFICATE = /\b(pmp|prince2|mba)\b[^.\n]{0,40}\brequired\b|\brequired\b[^.\n]{0,40}\b(pmp|prince2|mba)\b/i;
+
+const LANGUAGE = "(russian|german|french|spanish|portuguese|italian|dutch|polish|japanese|korean|chinese|mandarin|cantonese|turkish|ukrainian|hebrew|vietnamese|thai|czech|swedish)";
+const OTHER_LANGUAGE_TITLE = new RegExp(`\\b${LANGUAGE}\\b`, "i");
+const OTHER_LANGUAGE = new RegExp(`\\b(fluent|native|fluency|proficiency) (in |level )?(english and )?${LANGUAGE}\\b(?![^.\\n]{0,30}(plus|bonus|nice))`, "i");
+
+export const isManagerRole = (title) => MANAGER.test(title) && !NOT_THIS_MANAGER.test(title);
+
+/** Project, product and program manager roles in Web3 or software. */
+function scoreManager(item, text, access, years) {
+  const web3 = item.web3 || WEB3.test(text);
+  const technical = TECHNICAL.test(text);
+  if (!web3 && !technical) return { reason: "not a software or Web3 role" };
+  const skills = Object.keys(DELIVERY).filter((name) => DELIVERY[name].test(text));
+  const isGig = item.kind === "gig";
+  const score =
+    (web3 || /\btechnical\b/i.test(item.title) ? 25 : 10) +
+    (technical ? 20 : 0) +
+    Math.min(skills.length, 4) * 5 +
+    (access === "open" ? 15 : 5) +
+    (isGig ? 15 * (1 - item.bids / (profile.gigs.maxBids + 1)) : years !== null ? 15 : 5) -
+    (NEEDS_CERTIFICATE.test(text) ? 20 : 0);
+  const reasons = [web3 ? "Manager role in Web3" : "Manager role in software"];
+  if (skills.length) reasons.push(`Involves ${skills.join(", ")}`);
+  return { score: Math.round(score), reasons };
+}
+
+function scoreDeveloper(item, text, access, years) {
+  const isGig = item.kind === "gig";
+  const named = techIn(text);
+  const tech = named.includes("react")
+    ? named.filter((name) => !REACT_ALTERNATIVES.includes(name))
+    : named;
+  const have = tech.filter((name) => profile.skills.includes(name));
+  const missing = tech.filter((name) => !profile.skills.includes(name));
+  if (!have.some((name) => profile.core.includes(name))) return { reason: "no core skill" };
+  const missingInTitle = techIn(item.title).filter((name) => !profile.skills.includes(name));
+  if (missingInTitle.length) return { reason: "title needs a skill you lack" };
+
+  const edge = have.filter((name) => profile.edge.includes(name));
+  const score = Math.round(
+    50 * (have.length / tech.length) +
+      Math.min(have.length, 5) * 4 +
+      (edge.length ? 10 : 0) +
+      (access === "open" ? 10 : 0) +
+      (isGig ? 10 * (1 - item.bids / (profile.gigs.maxBids + 1)) : years !== null ? 10 : 0),
+  );
+  return { score, missing, reasons: [`Your matching skills: ${have.join(", ")}`] };
+}
+
 /**
  * Checks one posting. Hard requirements come first, because meeting them is
  * what makes an application realistic; the score then ranks what is left.
@@ -141,10 +208,13 @@ export function evaluate(item, now = Date.now()) {
   const ageDays = (now - item.postedAt) / DAY;
   const maxAge = isGig ? profile.gigs.maxAgeDays : profile.maxJobAgeDays;
 
-  if (!Number.isFinite(ageDays)) return reject("no date");
-  if (ageDays > maxAge) return reject("too old");
+  if (!item.undated) {
+    if (!Number.isFinite(ageDays)) return reject("no date");
+    if (ageDays > maxAge) return reject("too old");
+  }
   if (item.expiresAt && item.expiresAt < now) return reject("expired");
-  if (WRONG_ROLE.test(item.title)) return reject("different role");
+  const isManager = isManagerRole(item.title);
+  if (!isManager && WRONG_ROLE.test(item.title)) return reject("different role");
 
   const years = yearsRequired(text);
   let access = "open";
@@ -155,34 +225,23 @@ export function evaluate(item, now = Date.now()) {
     const floor = item.hourly ? minHourlyUsd : minFixedUsd;
     if (!(item.budgetUsd >= floor)) return reject("budget too low");
   } else {
-    if (!ROLE.test(item.title)) return reject("different role");
-    if (TOO_SENIOR.test(item.title) || item.senior) return reject("too senior");
+    if (!isManager && !ROLE.test(item.title)) return reject("different role");
+    const tooSenior = isManager ? MANAGER_TOO_SENIOR : TOO_SENIOR;
+    if (tooSenior.test(item.title) || item.senior) return reject("too senior");
     access = eligibility(item);
     if (access === "closed") return reject("location");
   }
+  if (OTHER_LANGUAGE_TITLE.test(item.title) || OTHER_LANGUAGE.test(text)) return reject("needs another language");
   if (years !== null && years > profile.maxYearsRequired) return reject("too many years");
 
-  const named = techIn(text);
-  const tech = named.includes("react")
-    ? named.filter((name) => !REACT_ALTERNATIVES.includes(name))
-    : named;
-  const have = tech.filter((name) => profile.skills.includes(name));
-  const missing = tech.filter((name) => !profile.skills.includes(name));
-  if (!have.some((name) => profile.core.includes(name))) return reject("no core skill");
-  const missingInTitle = techIn(item.title).filter((name) => !profile.skills.includes(name));
-  if (missingInTitle.length) return reject("title needs a skill you lack");
-
-  const edge = have.filter((name) => profile.edge.includes(name));
-  const score = Math.round(
-    50 * (have.length / tech.length) +
-      Math.min(have.length, 5) * 4 +
-      (edge.length ? 10 : 0) +
-      (access === "open" ? 10 : 0) +
-      (isGig ? 10 * (1 - item.bids / (profile.gigs.maxBids + 1)) : years !== null ? 10 : 0),
-  );
+  const manager = isManager && scoreManager(item, text, access, years);
+  if (manager?.reason) return reject(manager.reason);
+  const developer = isManager ? { missing: [] } : scoreDeveloper(item, text, access, years);
+  if (developer.reason) return reject(developer.reason);
+  const { score, reasons } = manager || developer;
+  const { missing } = developer;
   if (score < profile.minScore) return reject("score below minimum");
 
-  const reasons = [`Your matching skills: ${have.join(", ")}`];
   const checks = [];
   if (isGig) {
     reasons.push(`${item.bids} ${item.bids === 1 ? "bid" : "bids"} so far`);
@@ -194,7 +253,8 @@ export function evaluate(item, now = Date.now()) {
   }
   const days = Math.max(0, Math.floor(ageDays));
   const posted = days === 0 ? "Posted today" : `Posted ${days} ${days === 1 ? "day" : "days"} ago`;
-  if (!isGig && days > profile.freshDays) checks.push(`${posted}, so confirm it is still open`);
+  if (item.undated) checks.push("The site does not show when it was posted");
+  else if (!isGig && days > profile.freshDays) checks.push(`${posted}, so confirm it is still open`);
   else reasons.push(posted);
   if (missing.length) checks.push(`Also mentions ${missing.join(", ")}`);
 
