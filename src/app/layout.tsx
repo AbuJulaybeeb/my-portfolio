@@ -34,7 +34,12 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`dark ${geist.variable} ${geistMono.variable}`}>
+    <html
+      lang="en"
+      className={`dark ${geist.variable} ${geistMono.variable}`}
+      // Without this, a page opened from a link starts partway down.
+      data-scroll-behavior="smooth"
+    >
       <body className="overflow-x-clip antialiased">
         <a
           href="#main"
