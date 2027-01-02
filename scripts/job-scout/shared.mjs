@@ -44,6 +44,8 @@ export async function readSources(sources, checked, { now, all }) {
       items.push(...result.value.map((item) => ({ ...item, source: name })));
     } else {
       failed.push(name);
+      // A site that refuses is asked again at its usual time, not on every run.
+      if (/^HTTP 4/.test(result.reason?.message)) checked[name] = now;
       console.error(`${name}: failed (${result.reason?.message ?? result.reason})`);
     }
   });
