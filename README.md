@@ -1,6 +1,6 @@
 # Jibril Raji Qasim, portfolio
 
-The site is built with Next.js, Tailwind CSS, shadcn/ui, Magic UI and Motion. A daily job scout runs on GitHub Actions.
+The site is built with Next.js, Tailwind CSS, shadcn/ui, Magic UI and Motion. Two scouts run on GitHub Actions: one for jobs and gigs, one for internships, accelerators and startup funding.
 
 ## Run it
 
@@ -19,11 +19,11 @@ Projects, skills, experience and links are in `src/data/site.ts`. Colours are at
 
 ## Turn on email
 
-The contact form and the job scout both send through Gmail and need an app password.
+The contact form and both scouts send through Gmail and need an app password.
 
 1. Turn on 2-step verification for the Google account, then create a password at <https://myaccount.google.com/apppasswords>.
 2. For the contact form, add it to the hosting project as `GMAIL_APP_PASSWORD` and redeploy. For local use, copy `.env.example` to `.env.local`.
-3. For the scout, run `gh secret set GMAIL_APP_PASSWORD` in this folder and paste the password.
+3. For the scouts, run `gh secret set GMAIL_APP_PASSWORD` in this folder and paste the password.
 
 Without the password the form tells visitors their message was not sent and offers a pre-filled email instead.
 
@@ -43,5 +43,22 @@ npm run scout:test      # check the matching rules
 ```
 
 Skills, limits and the recipient are in `scripts/job-scout/profile.mjs`. Lower `minScore` to get more results.
+
+## Program scout
+
+The same workflow then looks for open programs, and emails the new ones in four groups:
+
+- internships in software and IT, paid and unpaid, in Nigeria or remote
+- accelerators and incubators
+- grants, prizes and other funding for startups
+- fellowships and training for developers
+
+It reads ten opportunity sites that cover Nigeria, Africa and the world, two Nigerian job boards, Himalayas, and the hiring feeds of the Web3 organisations. It opens each promising announcement to find the closing date, the pay and the organiser's own link. Programs that are closed, limited to another country or in another field are dropped. Several blogs often announce the same program, and it is sent once. A reminder follows three days before it closes.
+
+```bash
+npm run programs:preview   # print open programs without sending
+```
+
+Limits are in `scripts/program-scout/profile.mjs`, the sites in `sources.mjs` and the rules in `match.mjs`.
 
 GitHub pauses scheduled workflows in public repositories after 60 days without a commit. It sends an email first, and the workflow can be re-enabled from the Actions tab.

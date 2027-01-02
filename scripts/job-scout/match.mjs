@@ -81,7 +81,7 @@ const WRONG_ROLE =
   /\b(sales|support|recruit\w*|marketing|designer|qa|test(er|ing)?|data (engineer|scientist)|devops|sre|security|android|ios|mobile|embedded|firmware|hardware|unpaid|volunteer)\b/i;
 
 // Phrases that rule out someone living in Nigeria.
-const NOT_FROM_NIGERIA = [
+export const NOT_FROM_NIGERIA = [
   /\b(must|need to|required to|have to) (be )?(currently )?(based|located|reside|residing|live|living) (in|within)\b(?!\s+(africa|nigeria|emea))/i,
   /\bauthori[sz](ed|ation) to work in (the )?(us|u\.s\.|usa|united states|uk|united kingdom|eu|european union|canada)\b/i,
   /\b(us|u\.s\.|american|uk|eu|canadian) (citizens?|citizenship|persons?|residents?|work authori[sz]ation)\b/i,

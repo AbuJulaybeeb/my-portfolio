@@ -9,7 +9,9 @@
     "lint": "eslint",
     "scout": "node scripts/job-scout/index.mjs",
     "scout:preview": "node scripts/job-scout/index.mjs --preview",
-    "scout:test": "node --test scripts/job-scout/match.test.mjs"
+    "programs": "node scripts/program-scout/index.mjs",
+    "programs:preview": "node scripts/program-scout/index.mjs --preview",
+    "scout:test": "node --test scripts/job-scout/match.test.mjs scripts/program-scout/match.test.mjs"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",

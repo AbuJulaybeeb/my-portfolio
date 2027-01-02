@@ -1,6 +1,6 @@
 const HEADERS = { "User-Agent": "job-scout/1.0", Accept: "application/json, application/rss+xml, */*" };
 
-async function get(url, attempts = 3) {
+export async function get(url, attempts = 3) {
   for (let attempt = 1; ; attempt++) {
     try {
       const response = await fetch(url, { headers: HEADERS, signal: AbortSignal.timeout(30_000) });
@@ -14,7 +14,7 @@ async function get(url, attempts = 3) {
     }
   }
 }
-const getJson = async (url) => (await get(url)).json();
+export const getJson = async (url) => (await get(url)).json();
 
 const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
 function decode(text) {
@@ -257,7 +257,7 @@ const readBoard = {
   },
 };
 
-async function web3Organisations() {
+export async function web3Organisations() {
   const boards = Object.entries(BOARDS).flatMap(([system, names]) =>
     Object.entries(names).map(async ([slug, company]) =>
       (await readBoard[system](slug)).map((job) => ({ ...job, id: `${system}:${job.id}`, company, web3: true })),

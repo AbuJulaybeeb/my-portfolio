@@ -1,4 +1,4 @@
-name: Job scout
+name: Job and program scout
 
 on:
   schedule:
@@ -33,6 +33,12 @@ jobs:
           restore-keys: job-scout-
       - name: Find and email matches
         run: npm run scout
+        env:
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+      - name: Find and email internships, accelerators and startup funding
+        # Runs even if the job scout had a problem.
+        if: ${{ !cancelled() }}
+        run: npm run programs
         env:
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
       - name: Save the list
